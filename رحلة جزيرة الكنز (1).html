@@ -1,0 +1,227 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>رحلة جزيرة الكنز</title>
+<meta name="claude:search" content="لعبة عربية تعليمية يكون فيها الطفل قبطاناً يدخر ليصل إلى جزيرة الكنز. فيها ثلاثة صناديق للصرف والادخار والعطاء، ومهام ولآلئ، ولعبة سوق مع وحش الهدر، وصفحة للأهل.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&family=Tajawal:wght@400;500;700&display=swap">
+<style>
+/* خريطة بحرية في الأعلى، وتحتها أربع صفحات */
+:root{--sky:#E6F7FB;--sea:#9EDDE8;--deep:#14708A;--ink:#153F4C;--sand:#FFE7AE;--sun:#FFC93C;--coral:#FF8A70;--leaf:#3E9F6A;--grape:#8B6FD0;--card:#FFFFFF;color-scheme:light}
+body{background:var(--sky);color:var(--ink);font:500 17px/1.7 Tajawal,sans-serif;direction:rtl}
+*{box-sizing:border-box}
+main{max-width:860px;margin:0 auto;padding-block:18px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:'Baloo Bhaijaan 2',Tajawal,sans-serif;margin:0;line-height:1.35}
+h1{font-size:34px;color:var(--deep)}h2{font-size:22px}
+p{margin:0}
+.card{background:var(--card);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.between{justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+button,input,select{font:700 17px Tajawal,sans-serif;color:var(--ink);min-height:48px;border-radius:14px}
+input,select{border:2px solid var(--sea);background:#fff;padding:6px 12px;width:100%}
+label{display:flex;flex-direction:column;gap:4px;flex:1 1 160px}
+button{border:0;background:var(--sun);padding:8px 20px;cursor:pointer}
+button.alt{background:var(--sea)}button.go{background:var(--deep);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--grape);outline-offset:2px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+nav button{background:var(--card);padding:6px}
+nav button[aria-current=page]{background:var(--deep);color:#fff}
+.jar{border-radius:22px;padding:14px;text-align:center}
+.num{font:800 34px 'Baloo Bhaijaan 2',sans-serif;font-variant-numeric:tabular-nums}
+#map{background:linear-gradient(var(--sky) 45%,var(--sea) 45%);border-radius:26px;border:4px solid #fff;overflow:hidden}
+#map svg{display:block;width:100%;height:auto}
+#ship{transition:transform .8s}
+.bob{animation:bob 2.4s ease-in-out infinite;transform-origin:0 100px}
+@keyframes bob{50%{transform:translateY(7px) rotate(3deg)}}
+.wave{animation:wave 4s linear infinite}@keyframes wave{to{transform:translateX(-80px)}}
+#buddy{display:flex;gap:10px;align-items:center}
+#buddy button{background:none;padding:0;flex:none;animation:bob 2s ease-in-out infinite}
+#buddy p{background:#fff;border-radius:18px;padding:10px 16px}
+.sea{position:relative;height:220px;border-radius:18px;background:linear-gradient(var(--sea),var(--deep));overflow:hidden}
+.sea button{position:absolute;width:58px;height:58px;border-radius:50%;background:#ffffffcc;border:3px solid #fff;padding:0;animation:float 2.6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-22px)}}
+.fx{position:fixed;top:-20px;width:11px;height:16px;border-radius:3px;pointer-events:none;z-index:20}
+@media(prefers-reduced-motion:reduce){.bob,.wave,#buddy button,.sea button{animation:none}}
+.note{background:var(--sand);border-radius:16px;padding:12px 16px}
+.item{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;border:2px solid var(--sky);border-radius:14px;padding:8px 12px}
+.bar{height:16px;border-radius:9px;background:var(--sky);overflow:hidden}.bar i{display:block;height:100%;background:var(--grape)}
+</style>
+<main id="app"></main>
+<script>
+const KEY='treasure-v1', app=document.getElementById('app');
+const fresh=()=>({name:'',goal:'',price:0,sail:'#FF8A70',log:[],pending:[],missions:['طفّيت النور قبل ما أطلع','أخذت أكل على قد حاجتي','قفّلت الموية وأنا أفرّش','رتبت أدواتي وحافظت عليها'],pearls:0,owned:[],monster:20,back:false,right:0,wrong:0,q:0,notes:[],stations:[]});
+let S=fresh();
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.name)S=Object.assign(fresh(),d)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let tab='trip', msg='', answer='', unlocked=false, gate=[7,8], wipe=false;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ar=n=>Number(n).toLocaleString('ar-SA',{maximumFractionDigits:2});
+const day=(d=new Date())=>d.toLocaleDateString('en-CA');
+const sum=t=>Math.round(S.log.filter(x=>x.t===t).reduce((a,x)=>a+x.a,0)*100)/100;
+const spendLeft=()=>Math.round((sum('spend')-sum('bought'))*100)/100;
+const TYPES={save:'أدخر',spend:'أصرف',give:'أعطي',bought:'اشتريت من صندوق أصرف'};
+const SHOP=[['flag','علم القبطان',3],['parrot','ببغاء',5],['star','نجمة الشراع',4],['lamp','فانوس',6]];
+const Q=[
+['عطشان بعد اللعب، والبياع يعرض عليك موية.','need'],['شنطتك سليمة، وشفت شنطة جديدة عليها رسمة تحبها.','want'],
+['خلص دفترك وبكرة عندك مدرسة.','need'],['عندك خمس سيارات لعبة، وفيه سيارة سادسة عليها عرض.','want'],
+['حذاؤك انقطع وما تقدر تمشي فيه.','need'],['شفت حلويات كثيرة عند المحاسب وأنت شبعان.','want'],
+['فرشة أسنانك خربت.','need'],['البياع يقول: اشتر ثلاث ألعاب والرابعة مجاناً!','want']];
+
+function place(){
+  const done=S.price>0&&sum('save')>=S.price;
+  if(done)return 100;
+  let p=S.price?sum('save')/S.price*100:0;
+  p=Math.min(99,p+Math.min(9,S.log.filter(x=>x.t==='give').length*3));
+  if(S.back)p=Math.max(0,(Math.ceil(p/25)-1)*25);
+  return Math.floor(p);
+}
+function mapSVG(){
+  const p=place(), x=690-p*5.6, o=k=>S.owned.includes(k);
+  return `<div id="map"><svg viewBox="0 0 800 300" role="img" aria-label="السفينة قطعت ${p} بالمئة من الطريق">
+  <circle cx="720" cy="55" r="32" fill="#FFC93C"/>
+  <g fill="#fff"><ellipse cx="300" cy="55" rx="55" ry="18"/><ellipse cx="330" cy="42" rx="32" ry="20"/><ellipse cx="540" cy="85" rx="46" ry="14"/></g>
+  <path d="M110 235H700" stroke="#14708A" stroke-width="5" stroke-dasharray="4 14" stroke-linecap="round" fill="none"/>
+  ${['السوق','وحش الهدر','العاصفة'].map((n,i)=>{const at=(i+1)*25, sx=690-at*5.6, c=S.stations.includes(at)?'#3E9F6A':p>=at?'#FFC93C':'#FF8A70';return `<g transform="translate(${sx} 232)"><rect x="-17" y="-6" width="34" height="22" rx="4" fill="${c}" stroke="#153F4C" stroke-width="2"/><path d="M-17-6Q0-24 17-6Z" fill="${c}" stroke="#153F4C" stroke-width="2"/><circle cy="2" r="4" fill="#fff"/></g><text x="${sx}" y="278" text-anchor="middle" font-size="20" font-family="Tajawal" fill="#153F4C">${n}</text>`}).join('')}
+  <ellipse cx="85" cy="222" rx="85" ry="28" fill="#FFE7AE"/>
+  <path d="M55 218Q70 160 58 105" stroke="#9A6A3A" stroke-width="11" fill="none"/>
+  <path d="M58 108Q20 80 5 118Q30 100 58 112Q40 65 90 62Q68 82 62 104Q105 80 125 118Q90 98 62 112Z" fill="#3E9F6A"/>
+  <rect x="85" y="190" width="52" height="30" rx="4" fill="#9A6A3A"/><path d="M85 192Q111 165 137 192Z" fill="#B97D43"/><rect x="106" y="190" width="10" height="15" fill="#FFC93C"/>
+  <g class="wave" fill="none" stroke="#fff" stroke-width="4" opacity=".7"><path d="M0 165q20-12 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0"/></g>
+  <g id="ship" data-x="${x}" transform="translate(${x} 130)"><g class="bob">
+    <rect x="0" y="0" width="6" height="85" fill="#9A6A3A"/>
+    <path d="M-2 6L-42 76H-2Z" fill="#fff"/><path d="M9 14L46 76H9Z" fill="${S.sail}"/>
+    <path d="M-52 85H58L40 114H-34Z" fill="#14708A"/>
+    ${o('flag')?'<path d="M6 0L32 8L6 17Z" fill="#8B6FD0"/>':''}
+    ${o('star')?'<path transform="translate(22 56)" d="M0-13L4-4L13-4L6 3L8 12L0 7L-8 12L-6 3L-13-4L-4-4Z" fill="#FFC93C"/>':''}
+    ${o('parrot')?'<g transform="translate(40 72)"><ellipse rx="8" ry="12" fill="#3E9F6A"/><circle cy="-11" r="7" fill="#FF8A70"/><path d="M5-13L14-9L5-7Z" fill="#FFC93C"/></g>':''}
+    ${o('lamp')?'<circle cx="-42" cy="80" r="8" fill="#FFC93C" stroke="#9A6A3A" stroke-width="3"/>':''}
+  </g></g></svg></div>`;
+}
+function monsterSVG(){
+  const k=.45+S.monster/100*.75;
+  return `<svg viewBox="0 0 160 140" width="140" height="122" role="img" aria-label="وحش الهدر بقوة ${S.monster} من مئة"><g transform="translate(80 135) scale(${k}) translate(-80 -135)">
+  <path d="M15 135Q5 30 80 25Q155 30 145 135Z" fill="#8B6FD0"/><path d="M42 40L35 8L65 30ZM118 40L125 8L95 30Z" fill="#6A50AE"/>
+  <circle cx="58" cy="68" r="16" fill="#fff"/><circle cx="102" cy="68" r="16" fill="#fff"/><circle cx="60" cy="71" r="7" fill="#153F4C"/><circle cx="100" cy="71" r="7" fill="#153F4C"/>
+  <path d="M52 100Q80 122 108 100Z" fill="#fff"/></g></svg>`;
+}
+function setup(){
+  return `<div><h1>رحلة جزيرة الكنز</h1><p>أهلاً يا قبطان! وصلتك خريطة قديمة تدل على جزيرة فيها كنزك: الحلم اللي تختاره أنت.</p></div>
+  ${mapSVG()}
+  <form class="card" data-f="start"><h2>جهّز سفينتك</h2>
+  <div class="row"><label>اسم القبطان<input id="n" required maxlength="20" placeholder="لقب أو اسم أول"></label>
+  <label>وش حلمك؟<input id="g" required maxlength="30" placeholder="مثلاً: دراجة"></label>
+  <label>كم سعره بالريال؟<input id="p" type="number" min="1" required></label>
+  <label>لون الشراع<select id="c"><option value="#FF8A70">مرجاني</option><option value="#FFC93C">أصفر</option><option value="#8B6FD0">بنفسجي</option><option value="#3E9F6A">أخضر</option></select></label></div>
+  <button class="go">ارفع الشراع</button></form>`;
+}
+const STATIONS=[
+{at:25,name:'مدينة السوق',story:'رسيت في المدينة، والبياع ينادي: «لعبة عليها خصم، اليوم آخر يوم!»',a:['أشتريها بسرعة قبل ما تخلص','أفكر: هل أحتاجها؟'],ok:1},
+{at:50,name:'كهف وحش الهدر',story:'لقيت في الكهف سفرة كبيرة، والوحش ينتظر تشوف كم بتغرف.',a:['على قد جوعي، وإذا بغيت أزيد','أملأ الصحن للآخر'],ok:0},
+{at:75,name:'جزيرة العاصفة',story:'بعد العاصفة لقيت بحّاراً صغيراً ضاع أكله وهو جوعان.',a:['أكمل طريقي وأتركه','أشاركه من أكلي'],ok:1}];
+let station=null, hint='';
+function stations(p){
+  const open=STATIONS.find(s=>s.at===station&&p>=s.at);
+  return `<section class="card"><h2>مفاجآت الخريطة</h2><div class="grid">${STATIONS.map(s=>{const got=S.stations.includes(s.at), can=p>=s.at;
+  return `<button data-a="station" data-k="${s.at}" class="${got?'alt':''}" ${can&&!got?'':'disabled'}>${s.name}<br>${got?'فتحت الصندوق':can?'افتح الصندوق!':'مقفل، وصّل '+ar(s.at)+'٪'}</button>`}).join('')}</div>
+  ${open&&!S.stations.includes(open.at)?`<div class="note"><h3>${open.name}</h3><p>${open.story}</p><div class="row">${open.a.map((t,i)=>`<button class="go" data-a="solve" data-i="${i}">${t}</button>`).join('')}</div><p role="status">${hint}</p></div>`:''}</section>`;
+}
+function trip(){
+  const p=place(), done=p===100;
+  const story=done?'أرض! أرض! وصلت يا بطل.':p>=75?'قربت من الجزيرة. لو شفت شي جديد ودك تشتريه، اصبر وفكّر.':p>=50?'وحش الهدر يراقبك. قراراتك الحكيمة تصغّره.':p>=25?'وصلت قرب مدينة السوق. اسأل نفسك: أحتاجه ولا أبغاه؟':'البحر هادي. أول ريال تدخره يحرك سفينتك.';
+  return `${done?`<section class="card note" style="text-align:center"><h2>شهادة القبطان الحكيم</h2><p>تشهد بأن القبطان <b>${esc(S.name)}</b> جمع ثمن حلمه (${esc(S.goal)}) بصبره وتخطيطه.</p><p>الحين رح مع أهلك واشتر هدفك.</p></section>`:''}
+  ${mapSVG()}
+  <div class="note"><b>قطعت ${ar(p)}٪.</b> ${story}${S.back?' وحش الهدر رجّع سفينتك محطة، جاوب صح في السوق وترجع مكانك.':''}</div>
+  ${stations(p)}
+  <div class="grid"><div class="jar" style="background:var(--coral)"><h3>أصرف</h3><div class="num">${ar(spendLeft())}</div>ريال</div>
+  <div class="jar" style="background:var(--sun)"><h3>أدخر</h3><div class="num">${ar(sum('save'))}</div>من ${ar(S.price)} ريال</div>
+  <div class="jar" style="background:#8FD6AC"><h3>أعطي</h3><div class="num">${ar(sum('give'))}</div>ريال</div></div>
+  <form class="card" data-f="money"><h2>سجّل فلوسك</h2><p>حط الفلوس الحقيقية في حصالتك، ثم سجلها هنا.</p>
+  <div class="row"><label>الصندوق<select id="t">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
+  <label>المبلغ بالريال<input id="a" type="number" min="0.25" step="0.25" required></label></div>
+  <button class="go">أرسل لماما أو بابا</button></form>`;
+}
+function missions(){
+  return `<section class="card"><div class="row between"><h2>مهام اليوم</h2><b>لآلئك: ${ar(S.pearls)}</b></div>
+  ${S.missions.map((m,i)=>{const wait=S.pending.some(x=>x.m===m&&x.d===day()), ok=S.log.some(x=>x.m===m&&x.d===day());
+  return `<div class="item"><span>${esc(m)}</span><button data-a="mission" data-i="${i}" ${wait||ok?'disabled':''}>${ok?'تمت':wait?'تنتظر الأهل':'سويتها'}</button></div>`}).join('')}</section>
+  <section class="card"><h2>دكان السفينة</h2><p>اللآلئ للزينة فقط، وليست فلوس.</p><div class="grid">
+  ${SHOP.map(([k,n,c])=>`<button class="alt" data-a="buy" data-k="${k}" ${S.owned.includes(k)||S.pearls<c?'disabled':''}>${n}<br>${S.owned.includes(k)?'على سفينتك':ar(c)+' لآلئ'}</button>`).join('')}</div></section>`;
+}
+function market(){
+  const q=Q[S.q%Q.length];
+  return `<section class="card" style="align-items:center;text-align:center"><h2>مدينة السوق</h2>${monsterSVG()}
+  <div style="width:100%"><p>قوة وحش الهدر: ${ar(S.monster)} من ${ar(100)}</p><div class="bar"><i style="width:${S.monster}%"></i></div></div>
+  <p class="note" style="width:100%;font-size:20px">${q[0]}</p>
+  <div class="row"><button class="go" data-a="pick" data-v="need">أحتاجه</button><button data-a="pick" data-v="want">أبغاه، أقدر أنتظر</button></div>
+  <p role="status">${answer}</p></section>`;
+}
+function parents(){
+  if(!unlocked)return `<form class="card" data-f="gate"><h2>صفحة الأهل</h2><label>للدخول: كم ${ar(gate[0])} × ${ar(gate[1])}؟<input id="x" type="number" required></label><button class="go">دخول</button></form>`;
+  const all=S.log, start=all.length?new Date(all[0].d):new Date();
+  const week=n=>{const a=new Date(start);a.setDate(a.getDate()+n*7);const b=new Date(a);b.setDate(b.getDate()+7);return all.filter(x=>x.d>=day(a)&&x.d<day(b))};
+  const cur=Math.floor((new Date(day())-start)/6048e5);
+  const stat=l=>`ادخار ${ar(l.filter(x=>x.t==='save').reduce((a,x)=>a+x.a,0))} ريال، مهام ${ar(l.filter(x=>x.m).length)}`;
+  return `<section class="card"><h2>بانتظار تأكيدكم</h2>${S.pending.length?S.pending.map((x,i)=>`<div class="item"><span>${x.m?'مهمة: '+esc(x.m):TYPES[x.t]+': '+ar(x.a)+' ريال'}</span><span class="row"><button data-a="ok" data-i="${i}">تأكيد</button><button class="alt" data-a="no" data-i="${i}">رفض</button></span></div>`).join(''):'<p>ما فيه طلبات. تظهر هنا إذا سجل الطفل مبلغاً أو مهمة.</p>'}</section>
+  <section class="card"><h2>تقرير الأثر</h2><p>الأسبوع الأول: ${stat(week(0))}</p><p>${cur>0?'الأسبوع الحالي: '+stat(week(cur)):'المقارنة تظهر بعد مرور أسبوع.'}</p>
+  <p>مجموع العطاء ${ar(sum('give'))} ريال. إجابات السوق الصحيحة ${ar(S.right)} من ${ar(S.right+S.wrong)}.</p>
+  ${all.slice(-10).reverse().map(x=>`<div class="item"><span>${x.m?esc(x.m):TYPES[x.t]+' '+ar(x.a)+' ريال'}</span><span>${x.d}</span></div>`).join('')}</section>
+  <form class="card" data-f="note"><h2>ملاحظاتكم على سلوك الطفل</h2><label>الملاحظة<input id="o" required maxlength="200"></label><button>حفظ الملاحظة</button>${S.notes.map(n=>`<div class="item"><span>${esc(n.x)}</span><span>${n.d}</span></div>`).join('')}</form>
+  <form class="card" data-f="add"><h2>مهمة جديدة</h2><label>المهمة<input id="m" required maxlength="50"></label><button>إضافة المهمة</button></form>
+  <button class="alt" data-a="wipe">${wipe?'اضغط مرة ثانية لمسح كل شي':'بدء رحلة جديدة'}</button>`;
+}
+let sound=true, ac, lastX=null, line='', popped=0;
+function play(notes){if(!sound)return;try{ac=ac||new AudioContext();ac.resume();notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)})}catch(e){}}
+const WIN=[523,659,784,1047], OOPS=[220,165], POP=[880,1175];
+function party(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let i=0;i<60;i++){const c=document.createElement('i');c.className='fx';c.style.left=Math.random()*100+'vw';c.style.background=['#FFC93C','#FF8A70','#3E9F6A','#8B6FD0'][i%4];document.body.append(c);c.animate([{transform:'none'},{transform:`translate(${Math.random()*120-60}px,105vh) rotate(${Math.random()*900}deg)`}],{duration:1400+Math.random()*1200,easing:'ease-in'}).onfinish=()=>c.remove()}}
+const TIPS=['يا قبطان، الصبر يوصلك أبعد من العجلة!','قبل ما تشتري اسأل: أحتاجه ولا أبغاه؟','الريال فوق الريال يصير كنز.','اللي تعطيه للمحتاج خير لك.','طفّ النور واكسب لؤلؤة!'];
+function buddy(){return `<div id="buddy"><button data-a="talk" aria-label="كلم الببغاء زعفران"><svg width="72" height="80" viewBox="0 0 72 80"><ellipse cx="36" cy="52" rx="22" ry="27" fill="#3E9F6A"/><circle cx="36" cy="26" r="20" fill="#FF8A70"/><circle cx="29" cy="22" r="5" fill="#fff"/><circle cx="43" cy="22" r="5" fill="#fff"/><circle cx="30" cy="23" r="2.5" fill="#153F4C"/><circle cx="42" cy="23" r="2.5" fill="#153F4C"/><path d="M29 31H43L36 43Z" fill="#FFC93C"/><ellipse cx="19" cy="55" rx="9" ry="18" fill="#14708A"/></svg></button><p role="status">${line||'أنا زعفران! اضغط علي أعطيك نصيحة.'}</p></div>`}
+function dive(){const done=S.dive===day();return `<section class="card"><h2>صيد اللآلئ</h2><p>${done?'صدت لؤلؤة اليوم. ارجع بكرة!':'فقّع خمس فقاعات وخذ لؤلؤة. مرة كل يوم.'}</p>${done?'':`<div class="sea">${[[8,60],[28,25],[47,65],[66,30],[80,55]].map(([l,t],i)=>popped>>i&1?'':`<button data-a="pop" data-i="${i}" aria-label="فقاعة" style="left:${l}%;top:${t}%;animation-delay:-${i*.5}s"></button>`).join('')}</div>`}</section>`}
+function draw(){
+  paint();
+  const s=document.getElementById('ship');if(!s)return;const x=+s.dataset.x;
+  if(lastX!==null&&lastX!==x&&s.animate)s.animate([{transform:`translate(${lastX}px,130px)`},{transform:`translate(${x}px,130px)`}],{duration:1800,easing:'ease-in-out'});
+  lastX=x;
+}
+function paint(){
+  if(!S.name){app.innerHTML=setup();return}
+  app.innerHTML=`<div class="row between"><div><h1>رحلة جزيرة الكنز</h1><p>القبطان ${esc(S.name)}، حلمك: ${esc(S.goal)}</p></div><button class="alt" data-a="sound">${sound?'الصوت شغال':'الصوت مقفل'}</button></div>
+  ${tab==='parents'?'':buddy()}
+  <nav aria-label="أقسام اللعبة">${[['trip','الرحلة'],['missions','المهام'],['market','السوق'],['parents','الأهل']].map(([k,n])=>`<button data-a="tab" data-k="${k}" ${tab===k?'aria-current="page"':''}>${n}</button>`).join('')}</nav>
+  ${msg?`<div class="note" role="status">${msg}</div>`:''}
+  ${{trip,missions,market,parents}[tab]()}${tab==='missions'?dive():''}`;
+}
+app.addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target.dataset.f, v=id=>e.target.querySelector('#'+id).value.trim();msg='';
+  if(f==='start'){if(!v('n')||!v('g')||!(+v('p')>0))return;Object.assign(S,{name:v('n'),goal:v('g'),price:+v('p'),sail:v('c')});tab='trip'}
+  if(f==='money'){const t=v('t'),a=+v('a');if(!(a>0))return;
+    const held=S.pending.filter(x=>x.t==='bought').reduce((s,x)=>s+x.a,0);
+    if(t==='bought'&&a>spendLeft()-held){msg='صندوق أصرف ما يكفي.'}else{S.pending.push({t,a,d:day()});msg='وصل طلبك. خل ماما أو بابا يأكدونه من صفحة الأهل.'}}
+  if(f==='gate'){if(+v('x')===gate[0]*gate[1])unlocked=true;else msg='الإجابة غير صحيحة، حاولوا مرة ثانية.'}
+  if(f==='note'&&v('o'))S.notes.push({x:v('o'),d:day()});
+  if(f==='add'&&v('m')&&!S.missions.includes(v('m')))S.missions.push(v('m'));
+  save();draw();
+});
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;const d=b.dataset;msg='';
+  if(d.a!=='wipe')wipe=false;
+  if(d.a==='tab'){tab=d.k;answer='';if(d.k!=='parents'){unlocked=false}else{gate=[3+Math.floor(Math.random()*7),6+Math.floor(Math.random()*4)]}}
+  if(d.a==='mission'){S.pending.push({m:S.missions[+d.i],d:day()});play(POP);line='كفو! خل أهلك يأكدونها.'}
+  if(d.a==='station'){station=+d.k;hint='';play(POP)}
+  if(d.a==='solve'){const s=STATIONS.find(x=>x.at===station);if(s&&!S.stations.includes(s.at)){if(+d.i===s.ok){S.stations.push(s.at);S.pearls+=2;hint='';line='فتحت الصندوق وكسبت لؤلؤتين!';play(WIN);party()}else{hint='فكّر مرة ثانية يا قبطان.';play(OOPS)}}}
+  if(d.a==='talk'){line=TIPS[Math.floor(Math.random()*TIPS.length)];play(POP)}
+  if(d.a==='sound')sound=!sound;
+  if(d.a==='pop'){popped|=1<<+d.i;play(POP);if(popped===31){popped=0;S.dive=day();S.pearls++;line='لؤلؤة جديدة!';play(WIN);party()}}
+  if(d.a==='buy'){const it=SHOP.find(x=>x[0]===d.k);if(S.pearls>=it[2]){S.pearls-=it[2];S.owned.push(it[0]);line='يا سلام على سفينتك!';play(WIN);party()}}
+  if(d.a==='pick'){
+    if(d.v===Q[S.q%Q.length][1]){S.right++;S.monster=Math.max(0,S.monster-15);S.back=false;answer='قرار حكيم! الوحش صغر.';line='أحسنت يا قبطان!';play(WIN);party()}
+    else{S.wrong++;S.monster+=20;answer='فكّر مرة ثانية. الوحش كبر.';line='انتبه، الوحش يكبر!';play(OOPS);
+      if(S.monster>=100){S.monster=50;S.back=true;answer='الوحش وصل أقصى قوته ورجّع سفينتك محطة. جاوب صح وترجع.'}}
+    S.q++}
+  if(d.a==='ok'){const x=S.pending.splice(+d.i,1)[0];x.d=x.d||day();S.log.push(x);S.log.sort((a,b)=>a.d.localeCompare(b.d));if(x.m)S.pearls++;lastX=lastX??690;line='أهلك أكدوا، روح شوف سفينتك!';play(WIN);party()}
+  if(d.a==='no')S.pending.splice(+d.i,1);
+  if(d.a==='wipe'){if(wipe){S=fresh();wipe=false;unlocked=false;tab='trip'}else wipe=true}
+  save();draw();
+});
+draw();
+</script>
+
+</body></html>
